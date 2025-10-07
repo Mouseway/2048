@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3 uid="uid://dqio70m3lxx7e"]
+
+[ext_resource type="Script" uid="uid://dqyj1kw1eevng" path="res://scripts/tile.gd" id="1_n3f48"]
+
+[node name="Tile" type="Panel"]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_n3f48")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "12"
