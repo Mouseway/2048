@@ -20,15 +20,30 @@ func init_board():
 			b[x].append(null)
 	return b
 	
-func clone_board():
-	var new_board = init_board()
+func foreach_pos(callback: Callable):
 	for x in board_size:
 		for y in board_size:
-			new_board[x][y] = [] if board[x][y] == null else board[x][y]
+			callback.call(x, y)
+	
+func clone_board():
+	var new_board = init_board()
+	foreach_pos(func (x, y): 
+		new_board[x][y] = [] if board[x][y] == null else [board[x][y]]
+	)
 	return new_board
 	
 func is_in_bound(position: Vector2):
-	return position.x >= 0 && position.x < board_size && position.y >= 0 && position.y <= board_size
+	return position.x >= 0 && position.x < board_size && position.y >= 0 && position.y < board_size
+	
+func create_random_tile():
+	var free_vectors = []
+	foreach_pos(func (x, y):
+		if board[x][y] == null:
+			free_vectors.append(Vector2(x, y))
+	)
+	var pos = free_vectors.pick_random()
+	if pos != null:
+		create_new_tile(1, pos.x, pos.y)
 	
 func move_tiles(move_direction: Vector2):
 	var board_pos 
@@ -37,11 +52,11 @@ func move_tiles(move_direction: Vector2):
 	
 	match move_direction:
 		Vector2.RIGHT:
-			board_pos = Vector2(board_size,0)
+			board_pos = Vector2(board_size - 1,0)
 			primary_direction = Vector2.LEFT
 			secondary_direction = Vector2.DOWN
 		Vector2.DOWN:
-			board_pos = Vector2(0,board_size)
+			board_pos = Vector2(0,board_size - 1)
 			primary_direction = Vector2.UP
 			secondary_direction = Vector2.RIGHT
 		Vector2.LEFT:
@@ -56,28 +71,49 @@ func move_tiles(move_direction: Vector2):
 	var new_board = clone_board()
 	var current_pos = board_pos
 	var secondary_counter = 1
+	var anything_moved = false
 	
 	while is_in_bound(current_pos):
 		while is_in_bound(current_pos):
 			var tile_arr = new_board[current_pos.x][current_pos.y]
 			var tile_pos = current_pos
-			if tile_arr.length == 1:
+			if tile_arr.size() == 1:
 				var tile = tile_arr[0]
 				var new_pos = current_pos + move_direction
 				while is_in_bound(new_pos):
 					var neighbors = new_board[new_pos.x][new_pos.y]
-					if neighbors.length == 0 || (neighbors.length == 1 && neighbors[0].value == tile.value):
+					if neighbors.size() == 0 || (neighbors.size() == 1 && neighbors[0].value == tile.value):
 						neighbors.append(tile)
 						new_board[tile_pos.x][tile_pos.y] = []
-						tile_pos = new_pos			
+						tile_pos = new_pos
+						anything_moved = true
 					else:
 						break
 					new_pos += move_direction
 							
 			current_pos += primary_direction
 		current_pos = board_pos + secondary_counter * secondary_direction
-		
-		 
+		secondary_counter += 1
+	
+	for x in board_size:
+		for y in board_size:
+			if new_board[x][y].size() == 0:
+				board[x][y] = null
+				continue
+			
+			var tile = new_board[x][y][0]
+			board[x][y] = tile
+			tile.slide_to(Vector2(x, y))
+			
+			if new_board[x][y].size() == 2:
+				new_board[x][y][1].slide_to(Vector2(x, y),
+					func ():
+						new_board[x][y][1].queue_free()
+						tile.set_value(board[x][y].value*2)
+				)
+				
+	if anything_moved:
+		create_random_tile()
 
 
 func _ready() -> void:

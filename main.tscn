@@ -9,7 +9,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("1_ig7tw")
 
-[node name="Board" type="Control" parent="."]
-anchors_preset = 0
+[node name="Board" type="Panel" parent="."]
+layout_mode = 0
 offset_right = 160.0
 offset_bottom = 160.0
