@@ -97,18 +97,19 @@ func move_tiles(move_direction: Vector2):
 	
 	for x in board_size:
 		for y in board_size:
-			if new_board[x][y].size() == 0:
+			var tiles_arr = new_board[x][y]
+			if tiles_arr.size() == 0:
 				board[x][y] = null
 				continue
 			
-			var tile = new_board[x][y][0]
+			var tile = tiles_arr[0]
 			board[x][y] = tile
 			tile.slide_to(Vector2(x, y))
 			
-			if new_board[x][y].size() == 2:
-				new_board[x][y][1].slide_to(Vector2(x, y),
+			if tiles_arr.size() == 2:
+				tiles_arr[1].slide_to(Vector2(x, y),
 					func ():
-						new_board[x][y][1].queue_free()
+						tiles_arr[1].queue_free()
 						tile.set_value(board[x][y].value*2)
 				)
 				
