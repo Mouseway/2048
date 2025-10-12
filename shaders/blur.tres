@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://bog30sme8v3t5"]
+
+[ext_resource type="Shader" uid="uid://bt6x21oooka6s" path="res://shaders/blur.gdshader" id="1_bin4n"]
+
+[resource]
+shader = ExtResource("1_bin4n")
+shader_parameter/blur_size = Vector2(0.5, 0.5)

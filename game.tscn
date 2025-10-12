@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3 uid="uid://egkyve1dettu"]
+
+[ext_resource type="PackedScene" uid="uid://c6etvas0bxaoi" path="res://main_menu.tscn" id="1_e2o6t"]
+[ext_resource type="Script" uid="uid://wgits64mnivi" path="res://scripts/game.gd" id="1_fc0e3"]
+[ext_resource type="PackedScene" uid="uid://dym5dpe7674p6" path="res://board.tscn" id="2_feb5d"]
+[ext_resource type="Material" uid="uid://bog30sme8v3t5" path="res://shaders/blur.tres" id="3_feb5d"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_fc0e3")
+
+[node name="Board" parent="." instance=ExtResource("2_feb5d")]
+
+[node name="MainMenu" parent="." instance=ExtResource("1_e2o6t")]
+material = ExtResource("3_feb5d")
+offset_right = 220.0
+offset_bottom = 220.0
+
+[connection signal="restart_game" from="MainMenu" to="." method="_on_main_menu_restart_game"]
+[connection signal="start_game" from="MainMenu" to="." method="_on_main_menu_start_game"]
