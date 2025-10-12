@@ -130,3 +130,13 @@ func _input(event):
 		move_tiles(Vector2.UP)
 	elif event.is_action_pressed("ui_down"):
 		move_tiles(Vector2.DOWN)
+
+func start_new_game():
+	foreach_pos(func (x, y):
+		var tile = board[x][y]
+		if tile != null:
+			tile.queue_free()
+			board[x][y] = null
+	)
+	create_new_tile(1, 0, 0)
+	create_new_tile(1, 0, 1)
