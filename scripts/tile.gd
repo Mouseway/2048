@@ -41,3 +41,4 @@ func slide_to(target_pos: Vector2, callback = null):
 		if callback != null:
 			callback.call()
 	)
+	return tween

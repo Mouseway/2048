@@ -15,5 +15,6 @@ material = ExtResource("3_feb5d")
 offset_right = 220.0
 offset_bottom = 220.0
 
+[connection signal="game_over" from="Board" to="." method="_on_board_game_over"]
 [connection signal="restart_game" from="MainMenu" to="." method="_on_main_menu_restart_game"]
 [connection signal="start_game" from="MainMenu" to="." method="_on_main_menu_start_game"]

@@ -1,5 +1,7 @@
 extends Node
 
+signal game_over
+
 var Tile = preload("res://tile.tscn")
 
 var board = []
@@ -35,6 +37,15 @@ func clone_board():
 func is_in_bound(position: Vector2):
 	return position.x >= 0 && position.x < board_size && position.y >= 0 && position.y < board_size
 	
+func is_game_over() -> bool:
+	for x in board_size:
+		for y in board_size:
+			if x > 0 and board[x - 1][y].value == board[x][y].value:
+				return false
+			if y > 0 and board[x][y-1].value == board[x][y].value:
+				return false
+	return true
+	
 func create_random_tile():
 	var free_vectors = []
 	foreach_pos(func (x, y):
@@ -44,6 +55,8 @@ func create_random_tile():
 	var pos = free_vectors.pick_random()
 	if pos != null:
 		create_new_tile(1, pos.x, pos.y)
+	if free_vectors.size() == 1 and is_game_over():
+		game_over.emit()
 	
 func move_tiles(move_direction: Vector2):
 	var board_pos 
@@ -73,6 +86,7 @@ func move_tiles(move_direction: Vector2):
 	var secondary_counter = 1
 	var anything_moved = false
 	
+	set_process_input(false)
 	while is_in_bound(current_pos):
 		while is_in_bound(current_pos):
 			var tile_arr = new_board[current_pos.x][current_pos.y]
@@ -95,6 +109,7 @@ func move_tiles(move_direction: Vector2):
 		current_pos = board_pos + secondary_counter * secondary_direction
 		secondary_counter += 1
 	
+	var tweens: Array[Tween] = []
 	for x in board_size:
 		for y in board_size:
 			var tiles_arr = new_board[x][y]
@@ -107,15 +122,20 @@ func move_tiles(move_direction: Vector2):
 			tile.slide_to(Vector2(x, y))
 			
 			if tiles_arr.size() == 2:
-				tiles_arr[1].slide_to(Vector2(x, y),
+				var tween = tiles_arr[1].slide_to(Vector2(x, y),
 					func ():
 						tiles_arr[1].queue_free()
 						tile.set_value(board[x][y].value*2)
 				)
+				tweens.append(tween)
 				
+	for tween in tweens:
+		await tween.finished
+		
 	if anything_moved:
 		create_random_tile()
 
+	set_process_input(true)
 
 func _ready() -> void:
 	board = init_board()

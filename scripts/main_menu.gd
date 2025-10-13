@@ -11,20 +11,7 @@ var play_button
 var continue_button
 var setting_button
 var restart_button
-
-
-# start menu
-# PLAY
-# SETTING
-
-# in game menu
-# CONTINUE
-# RESTART
-# SETTING
-
-# game over
-# RESTART
-# SETTING
+var game_over_label
 
 func _ready() -> void:
 	play_button = MenuItem.instantiate()
@@ -42,6 +29,11 @@ func _ready() -> void:
 	restart_button.text = "ZAČÍT ZNOVU"
 	restart_button.connect("pressed", _on_restart_button_pressed)
 	
+	game_over_label = Label.new()
+	game_over_label.text = "KONEC HRY"
+	game_over_label.add_theme_font_size_override("font_size", 30)
+	game_over_label.add_theme_color_override("font_color", Color.RED)
+	
 	itemsParent.add_child(play_button)
 	itemsParent.add_child(setting_button)
 	
@@ -54,6 +46,12 @@ func _on_restart_button_pressed() -> void:
 func open_in_game_menu():
 	clear_menu()
 	itemsParent.add_child(continue_button)
+	itemsParent.add_child(restart_button)
+	itemsParent.add_child(setting_button)
+	
+func open_game_over_menu():
+	clear_menu()
+	itemsParent.add_child(game_over_label)
 	itemsParent.add_child(restart_button)
 	itemsParent.add_child(setting_button)
 
